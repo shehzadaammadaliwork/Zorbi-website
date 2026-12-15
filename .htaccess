@@ -1,0 +1,86 @@
+# Zorbi Kids Club — Apache / cPanel config
+# Clean URLs (/about, /book-now, /play-zones …), one canonical host
+# (https://zorbikidsclub.com), and 301s from old .html / template URLs.
+# tools/dev-router.php applies the same rules for local `php -S`.
+
+Options -MultiViews -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # --- Block files that are not part of the public site
+  RewriteRule (^|/)\.(?!well-known/) - [F,L]
+  RewriteRule ^(tools/|README\.md$|package-lock\.json$) - [F,L]
+
+  # --- Canonical host: https://zorbikidsclub.com (no www)
+  RewriteCond %{HTTP_HOST} ^www\.zorbikidsclub\.com$ [NC]
+  RewriteRule ^ https://zorbikidsclub.com%{REQUEST_URI} [R=301,L]
+  RewriteCond %{HTTP_HOST} ^zorbikidsclub\.com$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://zorbikidsclub.com%{REQUEST_URI} [R=301,L]
+
+  # --- Old and template URLs → their new home
+  RewriteRule ^(?:index|index-2)(?:\.html)?$ / [R=301,L,NC]
+  RewriteRule ^(?:program|program-details|programs|price-list)(?:\.html)?$ /play-zones [R=301,L,NC]
+  RewriteRule ^(?:team|team-details|news|news-details)(?:\.html)?$ /about [R=301,L,NC]
+  RewriteRule ^(?:faqs)(?:\.html)?$ /faq [R=301,L,NC]
+  RewriteRule ^(?:contact-us)(?:\.html)?$ /contact [R=301,L,NC]
+  RewriteRule ^(?:book|booking)(?:\.html)?$ /book-now [R=301,L,NC]
+  RewriteRule ^(?:birthday|parties|party)(?:\.html)?$ /birthday-parties [R=301,L,NC]
+
+  # --- /page.html → /page (only for real browser requests, never internal rewrites)
+  RewriteCond %{THE_REQUEST} \s/+([a-z0-9-]+)\.html[\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L]
+
+  # --- Drop trailing slashes: /about/ → /about
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+  # --- Serve /page from page.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^([a-z0-9-]+)$ $1.html [L]
+</IfModule>
+
+# --- Correct types for the SEO files
+AddType application/manifest+json .webmanifest
+AddType text/plain .txt
+AddDefaultCharset UTF-8
+AddCharset UTF-8 .html .txt .xml .css .js .webmanifest
+
+# --- Security headers
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  <FilesMatch "^404\.html$">
+    Header set X-Robots-Tag "noindex"
+  </FilesMatch>
+</IfModule>
+
+# --- Compression
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/xml application/javascript application/json application/ld+json image/svg+xml application/manifest+json
+</IfModule>
+
+# --- Browser caching (HTML stays fresh; static assets cached)
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 month"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/plain "access plus 1 day"
+  ExpiresByType application/xml "access plus 1 day"
+  ExpiresByType text/xml "access plus 1 day"
+  ExpiresByType application/manifest+json "access plus 1 week"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType image/png "access plus 6 months"
+  ExpiresByType image/jpeg "access plus 6 months"
+  ExpiresByType image/svg+xml "access plus 6 months"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>

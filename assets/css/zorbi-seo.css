@@ -1,0 +1,114 @@
+/* Zorbi Kids Club — content blocks for the SEO pages
+   (play zones, parties, FAQ, contact, "plan your visit"). Uses the theme's
+   CSS variables from main.css so it matches the rest of the site. */
+
+.zs-section { position: relative; }
+.zs-narrow { max-width: 880px; }
+
+.zs-lead {
+  font-size: 19px;
+  line-height: 1.7;
+  color: var(--header);
+  background: var(--bg, #fff7ea);
+  border-left: 5px solid var(--theme, #2a6fdb);
+  border-radius: 14px;
+  padding: 20px 24px;
+  margin: 0 0 36px;
+}
+.zs-lead a, .zs-note a, .zs-steps a, .zs-contact a { color: var(--theme); font-weight: 700; }
+
+.zs-h2 {
+  font-family: "Quicksand", sans-serif;
+  font-weight: 700;
+  color: var(--header);
+  font-size: 30px;
+  margin: 44px 0 18px;
+}
+@media (max-width: 575px) { .zs-h2 { font-size: 24px; margin-top: 34px; } }
+
+.zs-note { font-size: 15px; color: var(--text); margin-top: 18px; }
+
+/* Tables (price list) */
+.zs-table-wrap { overflow-x: auto; border-radius: 16px; box-shadow: var(--box-shadow); background: var(--white, #fff); }
+.zs-table { width: 100%; border-collapse: collapse; min-width: 520px; }
+.zs-table caption { caption-side: top; padding: 14px 20px 0; color: var(--text); font-size: 14px; text-align: left; }
+.zs-table th, .zs-table td { padding: 14px 20px; text-align: left; border-bottom: 1px dashed rgba(56, 84, 105, 0.15); font-size: 16px; }
+.zs-table thead th { color: var(--white, #fff); background: var(--theme, #2a6fdb); font-weight: 700; }
+.zs-table tbody th { color: var(--header); font-weight: 700; }
+.zs-table tbody th a { color: var(--header); }
+.zs-table td:last-child { color: var(--accent-orange, #f2994a); font-weight: 800; white-space: nowrap; }
+.zs-table tbody tr:last-child th, .zs-table tbody tr:last-child td { border-bottom: none; }
+
+/* Zone cards */
+.zs-zones { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 24px; }
+.zs-zone { background: var(--white, #fff); border-radius: 18px; box-shadow: var(--box-shadow); overflow: hidden; scroll-margin-top: 120px; }
+.zs-zone img { width: 100%; height: 200px; object-fit: cover; background: var(--bg2, #f3f7ff); }
+.zs-zone__body { padding: 20px 22px 24px; }
+.zs-zone h3 { font-family: "Quicksand", sans-serif; font-size: 21px; color: var(--header); margin: 10px 0 8px; }
+.zs-zone p { margin: 0 0 10px; }
+.zs-tag { display: inline-block; padding: 4px 12px; border-radius: 20px; background: var(--bg, #fff7ea); color: var(--header); font-size: 13px; font-weight: 700; }
+.zs-price { color: var(--accent-orange, #f2994a) !important; font-weight: 800; font-size: 18px; }
+#combos, #add-ons, #menu, .zs-table tr[id] { scroll-margin-top: 120px; }
+
+/* Buttons */
+.zs-cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
+.zs-btn {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 28px;
+  border-radius: 30px; background: var(--theme, #2a6fdb); color: #fff; font-weight: 700; font-size: 16px;
+  border: 2px solid var(--theme, #2a6fdb); transition: all 0.25s ease;
+}
+.zs-btn:hover { color: #fff; opacity: 0.9; }
+.zs-btn--ghost { background: transparent; color: var(--theme, #2a6fdb); }
+.zs-btn--ghost:hover { background: var(--theme, #2a6fdb); color: #fff; }
+
+/* Facts grid (plan your visit / contact) */
+.zs-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 10px; }
+@media (max-width: 991px) { .zs-facts { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 575px) { .zs-facts { grid-template-columns: 1fr; } }
+.zs-fact { background: var(--white, #fff); border-radius: 18px; box-shadow: var(--box-shadow); padding: 24px; }
+.zs-fact > i { font-size: 26px; color: var(--theme, #2a6fdb); }
+.zs-fact h3 { font-family: "Quicksand", sans-serif; font-size: 20px; color: var(--header); margin: 12px 0 8px; }
+.zs-fact p { margin: 0 0 10px; font-size: 15px; line-height: 1.6; }
+.zs-fact a { color: var(--theme); font-weight: 700; font-size: 15px; }
+.zs-visit .section-title h2 { font-family: "Quicksand", sans-serif; }
+
+/* Two-column split */
+.zs-split { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: start; }
+@media (max-width: 991px) { .zs-split { grid-template-columns: 1fr; } }
+.zs-split__img { width: 100%; max-width: 420px; display: block; margin: 40px auto 0; }
+
+.zs-checks { list-style: none; padding: 0; margin: 0; }
+.zs-checks li { position: relative; padding: 8px 0 8px 34px; font-size: 17px; color: var(--header); }
+.zs-checks li::before { content: "\f00c"; font-family: "Font Awesome 6 Pro", "Font Awesome 6 Free"; font-weight: 900; position: absolute; left: 0; top: 8px; color: var(--theme, #2a6fdb); }
+
+.zs-steps { padding-left: 22px; margin: 0; }
+.zs-steps li { padding: 8px 0; font-size: 17px; line-height: 1.6; }
+.zs-steps strong { color: var(--header); }
+
+/* Menu */
+.zs-menus { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+@media (max-width: 767px) { .zs-menus { grid-template-columns: 1fr; } }
+.zs-menu { background: var(--white, #fff); border-radius: 18px; box-shadow: var(--box-shadow); padding: 24px; }
+.zs-menu h3 { font-family: "Quicksand", sans-serif; font-size: 20px; color: var(--header); margin: 0 0 12px; }
+.zs-menu ul { margin: 0; padding-left: 18px; }
+.zs-menu li { padding: 4px 0; }
+
+/* FAQ (native details/summary: works without JS and is fully crawlable) */
+.zs-faq details { background: var(--white, #fff); border-radius: 14px; box-shadow: var(--box-shadow); margin-bottom: 14px; }
+.zs-faq summary { list-style: none; cursor: pointer; padding: 18px 56px 18px 22px; position: relative; }
+.zs-faq summary::-webkit-details-marker { display: none; }
+.zs-faq summary::after { content: "+"; position: absolute; right: 22px; top: 50%; transform: translateY(-50%); font-size: 26px; font-weight: 700; color: var(--theme, #2a6fdb); }
+.zs-faq details[open] summary::after { content: "–"; }
+.zs-faq summary h3 { display: inline; font-family: "Quicksand", sans-serif; font-size: 18px; color: var(--header); margin: 0; }
+.zs-faq details p { padding: 0 22px 20px; margin: 0; font-size: 16px; line-height: 1.7; }
+.zs-faq-more { margin-top: 18px; }
+.zs-faq-more a { color: var(--theme, #2a6fdb); font-weight: 700; }
+
+/* Contact */
+.zs-contact { list-style: none; padding: 0; margin: 0; }
+.zs-contact li { display: grid; grid-template-columns: 28px 80px 1fr; gap: 10px; align-items: baseline; padding: 10px 0; border-bottom: 1px dashed rgba(56, 84, 105, 0.15); }
+.zs-contact i { color: var(--theme, #2a6fdb); }
+.zs-contact span { font-weight: 700; color: var(--header); }
+.zs-contact address { margin: 0; font-style: normal; }
+.zs-map { border-radius: 18px; overflow: hidden; box-shadow: var(--box-shadow); min-height: 380px; margin-top: 44px; }
+.zs-map iframe { width: 100%; height: 100%; min-height: 380px; border: 0; display: block; }
