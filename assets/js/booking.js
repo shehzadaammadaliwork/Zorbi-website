@@ -1,17 +1,10 @@
 /* =========================================================================
    Zorbi Kids Club — Book Now page logic
    =========================================================================
-   CRM INTEGRATION — everything is handled by the Creamy Utopia CRM API.
-   This website has no backend of its own: every call below goes straight
-   from the browser to the CRM with the publishable `X-Tenant-Key`
-   (pk_live_...), which is safe to ship in client-side JS.
-
-     GET  /api/zones                       play zones
-     GET  /api/admission-plans?zoneId=     plans for a zone (with age prices)
-     GET  /api/customer-lookup?phone=      a returning customer's children
-                                           (names + age group only); runs
-                                           by itself once the number is full
-     POST /api/bookings                    creates the booking (UNPAID)
+   CRM INTEGRATION — same-origin, tenant-scoped website gateway.
+   Parents provide their own name, phone and children's names. Public
+   requests never look up existing children by phone. The server keeps
+   the tenant's integration key out of browser code.
 
    The CRM re-prices every booking itself (plan price per age group, plus
    any peak/holiday rule), so the total shown here is an estimate. Any discount
@@ -26,16 +19,7 @@
    Staff then take payment and print the slip — all inside the CRM.
    ========================================================================= */
 
-// Opened on localhost → the local CRM (php artisan serve on :8000) with the
-// local database's own publishable key; anywhere else → production.
-const IS_LOCAL = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-const CRM_BASE_URL = IS_LOCAL
-  ? "http://127.0.0.1:8000"
-  : "https://creamy-utopia-api.easyspawn.com";
-// Publishable tenant key (CRM → `php artisan tenant:api-key zorbi-kids-club public`).
-const CRM_TENANT_KEY = IS_LOCAL
-  ? "pk_live_MhOHLSJ1QJfErL4SfgXQ0eTLNjqq8vNw"
-  : "pk_live_ttARxufRQinoyYpQLZSSWJPYawxSjr4f";
+const CRM_BASE_URL = "";
 
 // Zones as last returned by fetchZones(), kept so "All Zones" can fan out an
 // admission-plans request per zone (the CRM requires a zoneId on every call).
@@ -47,7 +31,6 @@ async function crmRequest(path, options = {}) {
     res = await fetch(`${CRM_BASE_URL}${path}`, {
       ...options,
       headers: {
-        "X-Tenant-Key": CRM_TENANT_KEY,
         Accept: "application/json",
         ...(options.body ? { "Content-Type": "application/json" } : {}),
       },
@@ -107,18 +90,6 @@ async function fetchAdmissionPlans(zoneId) {
     if (plan.is_active) merged.set(plan.id, plan);
   });
   return Array.from(merged.values());
-}
-
-async function lookupCustomerByPhone(phone) {
-  try {
-    const data = await crmGet(
-      `/api/customer-lookup?phone=${encodeURIComponent(phone)}`,
-    );
-    return { found: true, data };
-  } catch (err) {
-    if (err.status === 404) return { found: false, data: null };
-    throw err;
-  }
 }
 
 async function submitBooking(payload) {
@@ -534,7 +505,7 @@ function renderCustomer() {
     showLookupMessage(
       "error",
       state.lookupErrorMessage ||
-        "Couldn't search for this customer — please try again.",
+        "Please check your phone number.",
     );
   } else {
     showLookupMessage(null);
@@ -547,7 +518,7 @@ function renderCustomer() {
   el.customerBoxTitle.innerHTML =
     status === "found"
       ? `<i class="fa-solid fa-user-check"></i> Welcome back · ${escapeHtml(state.phone)}`
-      : `<i class="fa-solid fa-user-plus"></i> New customer · ${escapeHtml(state.phone)}`;
+      : `<i class="fa-solid fa-user-plus"></i> Your booking · ${escapeHtml(state.phone)}`;
 
   el.guardianNameField.hidden = status !== "new";
 
@@ -603,57 +574,25 @@ function handlePhoneInput() {
   clearTimeout(lookupTimer);
   if (state.lookupStatus === "error") state.lookupStatus = "idle";
 
-  // Search as soon as the number is complete — no button tap needed.
-  if (phoneDigits(state.phone).length >= PHONE_MIN_DIGITS) {
-    lookupTimer = setTimeout(handleCustomerSearch, 350);
-  }
   renderCustomer();
 }
 
-async function handleCustomerSearch() {
+function handleCustomerSearch() {
   clearTimeout(lookupTimer);
   const phone = el.phoneInput.value.trim();
-  if (phoneDigits(phone).length < 10) {
+  if (phoneDigits(phone).length < 10 || phoneDigits(phone).length > 15) {
     state.lookupStatus = "error";
     state.lookupErrorMessage = "Please enter your full phone number.";
     renderCustomer();
     return;
   }
-
   state.phone = phone;
-  state.lookupStatus = "loading";
-  const seq = ++state.lookupSeq;
-  renderCustomer();
-
-  try {
-    const result = await lookupCustomerByPhone(phone);
-    if (seq !== state.lookupSeq) return; // a newer search started
-    state.knownChildren = result.found
-      ? result.data.children.map((child) => ({
-          name: child.name,
-          ageGroup: child.age_group,
-        }))
-      : [];
-    state.pickedNames = [];
-    state.lookupStatus = result.found ? "found" : "new";
-  } catch (err) {
-    if (seq !== state.lookupSeq) return;
-    state.lookupStatus = "error";
-    state.lookupErrorMessage = describeApiError(err, "phone");
-  }
+  state.knownChildren = [];
+  state.pickedNames = [];
+  state.lookupStatus = "new";
   renderCustomer();
   renderOrderSummary();
-
-  // Found with children → nothing to type; new → straight to the name field.
-  if (state.lookupStatus === "new") {
-    el.guardianNameInput.focus();
-  } else if (
-    state.lookupStatus === "found" &&
-    state.knownChildren.length === 0
-  ) {
-    el.newChildInput.focus();
-  }
-  el.phoneInput.blur();
+  el.guardianNameInput.focus();
 }
 
 function handleChangeCustomer() {
@@ -757,6 +696,7 @@ function validateForm() {
   if (!state.ageGroup) return ["Please select an age group.", "step-age"];
   if (state.lookupStatus !== "found" && state.lookupStatus !== "new")
     return ["Please enter your phone number.", "step-customer"];
+  if (!el.guardianNameInput.value.trim()) return ["Please enter the parent or guardian name.", "step-customer"];
   if (getChildNames().length === 0)
     return [
       state.knownChildren.length
@@ -811,7 +751,7 @@ async function handleCheckin() {
 
   const payload = {
     phone: state.phone,
-    name: state.lookupStatus === "new" ? el.guardianNameInput.value.trim() : undefined,
+    name: el.guardianNameInput.value.trim(),
     zoneId,
     planId: plan.id,
     ageGroup: state.ageGroup,
