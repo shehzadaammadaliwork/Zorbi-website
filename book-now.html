@@ -1491,7 +1491,7 @@
                       <h3>Your Phone &amp; Children</h3>
                     </div>
 
-                    <!-- Phone: searches the CRM automatically once complete -->
+                    <!-- Phone confirmation does not retrieve existing customer records. -->
                     <div class="phone-search-row" id="phoneSearchRow">
                       <input
                         type="tel"
@@ -1504,7 +1504,7 @@
                       <button
                         type="button"
                         id="customerSearchBtn"
-                        aria-label="Search customer"
+                        aria-label="Continue with phone number"
                       >
                         <i
                           class="fa-regular fa-magnifying-glass"
@@ -1513,11 +1513,11 @@
                       </button>
                     </div>
                     <p class="field-hint" id="phoneHint">
-                      We'll find your children automatically if you've visited before.
+                      Enter your phone number, then add your own details and the names of the children attending.
                     </p>
                     <div class="inline-message" id="customerLookupMsg" hidden></div>
 
-                    <!-- Customer found / new customer box -->
+                    <!-- Booking details entered by the parent or guardian. -->
                     <div class="cust-box" id="customerBox" hidden>
                       <div class="cust-box__head">
                         <span class="cust-box__title" id="customerBoxTitle"></span>
